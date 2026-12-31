@@ -151,3 +151,30 @@ it("handles leap month end and empty reports", async () => {
       average: null,
     });
 });
+
+it("requires authentication and a valid date for reports", async () => {
+  await request(app)
+    .get("/api/reports?date=" + date)
+    .expect(401);
+  await a.get("/api/reports").expect(400);
+  await a.get("/api/reports?date=2024-02-30").expect(400);
+});
+
+it("enforces one reading per slot while allowing all four slots", async () => {
+  const selected = "2024-05-01";
+  for (const slot of slots) {
+    await post(a, { date: selected, slot, value: 110 }).expect(201);
+  }
+  const { body: result } = await a
+    .get("/api/readings?date=" + selected)
+    .expect(200);
+  expect(result.readings.map((reading) => reading.slot)).toEqual(slots);
+  const conflict = await post(a, {
+    date: selected,
+    slot: "After lunch",
+    value: 115,
+  }).expect(409);
+  expect(conflict.body.error).toBe(
+    "You already have an After lunch reading for this date.",
+  );
+});
