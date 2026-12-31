@@ -41,26 +41,16 @@ function Auth({ register, setUser }) {
   }
   return (
     <main className="auth">
-      <aside>
+      <section className="auth-shell" aria-labelledby="auth-title">
         <Brand />
-        <div>
-          <h1>
-            Small habits.
-            <br />A clearer picture.
+        <form className="auth-form" onSubmit={submit}>
+          <h1 id="auth-title">
+            {register ? "Create your account" : "Welcome back"}
           </h1>
-          <p>Track your glucose, one reading at a time.</p>
-        </div>
-      </aside>
-      <section>
-        <form onSubmit={submit}>
-          <div className="mobile">
-            <Brand />
-          </div>
-          <h1>{register ? "Create your account" : "Welcome back"}</h1>
           <p>
             {register
-              ? "Start keeping a personal glucose log."
-              : "Sign in to your SWEETY account."}
+              ? "Start your personal glucose log."
+              : "View and manage your glucose readings."}
           </p>
           {register && (
             <label>
@@ -111,12 +101,12 @@ function Auth({ register, setUser }) {
             {busy ? "Please wait…" : register ? "Create account" : "Sign in"}{" "}
             <ArrowRight />
           </button>
-          <center>
+          <p className="auth-switch">
             {register ? "Already have an account?" : "New to SWEETY?"}{" "}
             <Link to={register ? "/login" : "/register"}>
               {register ? "Sign in" : "Create account"}
             </Link>
-          </center>
+          </p>
         </form>
         <Note />
       </section>
