@@ -212,41 +212,48 @@ export default function Dashboard({ user, logout }) {
             <section className="card panel history">
               <h2>Reading history</h2>
               {rows.length ? (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Time slot</th>
-                      <th>Glucose</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.id}>
-                        <td>{format(day)}</td>
-                        <td>{row.slot}</td>
-                        <td>
-                          <b>{row.value}</b> mg/dL
-                        </td>
-                        <td>
-                          <button
-                            aria-label={"Edit " + row.slot}
-                            onClick={() => open(row)}
-                          >
-                            <Pencil />
-                          </button>
-                          <button
-                            aria-label={"Delete " + row.slot}
-                            onClick={() => open({ ...row, remove: true })}
-                          >
-                            <Trash2 />
-                          </button>
-                        </td>
+                <div
+                  className="history-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Reading history table"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Time slot</th>
+                        <th scope="col">Glucose</th>
+                        <th scope="col">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr key={row.id}>
+                          <td>{format(day)}</td>
+                          <td>{row.slot}</td>
+                          <td>
+                            <b>{row.value}</b> mg/dL
+                          </td>
+                          <td>
+                            <button
+                              aria-label={"Edit " + row.slot}
+                              onClick={() => open(row)}
+                            >
+                              <Pencil />
+                            </button>
+                            <button
+                              aria-label={"Delete " + row.slot}
+                              onClick={() => open({ ...row, remove: true })}
+                            >
+                              <Trash2 />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : (
                 <center>
                   No readings on {format(day)}. Select a slot to get started.

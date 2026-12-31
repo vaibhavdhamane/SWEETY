@@ -445,3 +445,30 @@ dialog::backdrop {
     min-width: 32px;
   }
 }
+
+.history-scroll {
+  overflow-x: auto;
+}
+
+.history-scroll table {
+  min-width: 340px;
+}
+
+.history-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 380px) {
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controls > * {
+    width: 100%;
+  }
+
+  .stats span {
+    flex-wrap: wrap;
+  }
+}
