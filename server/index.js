@@ -1,4 +1,5 @@
 import app from "./app.js";
-app.listen(3000, "127.0.0.1", () =>
-  console.log("SWEETY API on http://127.0.0.1:3000"),
-);
+const port = Number(process.env.PORT || 3000);
+const host = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+
+app.listen(port, host, () => console.log(`SWEETY API listening on port ${port}`));

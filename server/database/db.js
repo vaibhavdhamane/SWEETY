@@ -8,11 +8,21 @@ const config = {
   password: process.env.POSTGRES_PASSWORD,
 };
 const testing = process.env.NODE_ENV === "test";
-export const db = new pg.Pool({
-  ...config,
-  database: testing ? "sweety_test" : "sweety",
-});
+const connectionString = testing ? undefined : process.env.DATABASE_URL;
+export const db = new pg.Pool(
+  connectionString
+    ? { connectionString }
+    : { ...config, database: testing ? "sweety_test" : "sweety" },
+);
+
+export async function applySchema() {
+  await db.query(await readFile(new URL("./001.sql", import.meta.url), "utf8"));
+}
+
 export async function migrate() {
+  if (connectionString) {
+    throw new Error("Use npm run migrate:hosted when DATABASE_URL is set.");
+  }
   const admin = new pg.Client({ ...config, database: "postgres" });
   await admin.connect();
   try {
@@ -26,5 +36,5 @@ export async function migrate() {
   } finally {
     await admin.end();
   }
-  await db.query(await readFile(new URL("./001.sql", import.meta.url), "utf8"));
+  await applySchema();
 }

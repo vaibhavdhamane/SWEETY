@@ -8,7 +8,9 @@
     "client": "vite client",
     "build": "vite build client",
     "start": "node server/index.js",
+    "start:hosted": "npm run migrate:hosted && npm start",
     "migrate": "node server/database/migrate.js",
+    "migrate:hosted": "node server/database/migrate-hosted.js",
     "seed": "node server/database/seed.js",
     "test": "vitest run",
     "lint": "eslint client/src server shared"

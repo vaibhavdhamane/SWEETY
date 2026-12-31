@@ -22,6 +22,23 @@ Open **http://localhost:5173**. Use the exact hostname because writes check the 
 - `npm run migrate` creates missing databases and applies the repeatable initial schema to sweety. Tests apply it separately to sweety_test. Future schema changes should use new numbered migrations.
 - `npm run build` creates client/dist. To test the built UI locally stop both dev processes, set APP_ORIGIN to http://127.0.0.1:3000 and run `npm start`. Restore the Vite origin before resuming development. For deployment set NODE_ENV=production, configure an HTTPS APP_ORIGIN without a trailing slash and terminate TLS in front of Express. Keep JWT_SECRET private and use a dedicated least-privileged runtime role for deployment.
 
+## Deploy on Render
+
+Create a Render PostgreSQL database and a Web Service in the same region. Connect the Web Service to this repository's `main` branch and leave Root Directory blank.
+
+| Render setting | Value |
+| --- | --- |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm run start:hosted` |
+| `DATABASE_URL` | Render PostgreSQL Internal Database URL |
+| `NODE_ENV` | `production` |
+| `JWT_SECRET` | A randomly generated secret of at least 32 characters |
+| `APP_ORIGIN` | Exact HTTPS service URL without a trailing slash |
+
+Render supplies `PORT`. Use `/api/health` for the health check. The hosted start command applies the initial schema to the configured database before starting Express. The database role needs permission to create tables during this step. If migrations run separately with a dedicated role, use `npm run migrate:hosted` for that step and `npm start` for the service.
+
+Open the deployed URL, register a fictional account, save a reading and confirm it appears in the report after refreshing. Use `npm run seed` only with your local database.
+
 ## How it works
 
 - **client/src** contains React Router pages, a native modal form, a fetch wrapper and responsive CSS. The initial session check chooses between the dashboard and account pages. The date drives both API reads. Changing a report tab leaves the daily log in place. The monthly Recharts bundle loads on demand. Missing days have no point. The accessible text view lists the same daily averages.

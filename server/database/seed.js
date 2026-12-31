@@ -1,7 +1,8 @@
 import { db } from "./db.js";
 import bcrypt from "bcrypt";
 import { today, slots } from "../../shared/rules.js";
-if (process.env.NODE_ENV === "production") throw Error("Local demo only");
+if (process.env.NODE_ENV === "production" || process.env.DATABASE_URL)
+  throw Error("Local demo only");
 try {
   const {
     rows: [user],
