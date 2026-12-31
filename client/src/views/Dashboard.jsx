@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
+const Trend = lazy(() => import("../components/Trend.jsx"));
 import {
   Sunrise,
   Sun,
@@ -8,12 +9,27 @@ import {
   LogOut,
   Pencil,
   Trash2,
+  ArrowUpRight,
+  ArrowDownRight,
+  ChartNoAxesCombined,
+  ListChecks,
 } from "lucide-react";
 import { today, slots, dateError } from "../../../shared/rules.js";
 import { api } from "../api.js";
 import { Brand, Note } from "../App.jsx";
 import ReadingDialog from "../components/ReadingDialog.jsx";
 const icons = [Sunrise, Sun, Sunset, Moon];
+const periods = {
+  daily: "Daily",
+  mtd: "Month-to-date",
+  previous: "Previous month",
+};
+const stats = [
+  ["max", "Highest", ArrowUpRight],
+  ["min", "Lowest", ArrowDownRight],
+  ["average", "Average", ChartNoAxesCombined],
+  ["count", "Readings", ListChecks],
+];
 function format(date) {
   return new Date(date).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -24,6 +40,7 @@ function format(date) {
 }
 export default function Dashboard({ user, logout }) {
   const [day, setDay] = useState(today);
+  const [period, setPeriod] = useState("daily");
   const [data, setData] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -38,9 +55,9 @@ export default function Dashboard({ user, logout }) {
       setError(invalid);
       return;
     }
-    api("readings?date=" + day)
-      .then((result) => {
-        if (active) setData(result);
+    Promise.all([api("readings?date=" + day), api("reports?date=" + day)])
+      .then(([a, b]) => {
+        if (active) setData({ ...a, ...b });
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -57,6 +74,7 @@ export default function Dashboard({ user, logout }) {
   }
   const rows = data?.readings || [];
   const empty = slots.find((slot) => !rows.some((row) => row.slot === slot));
+  const report = data?.reports[period];
   async function signOut() {
     try {
       await api("auth/logout", "POST");
@@ -147,6 +165,50 @@ export default function Dashboard({ user, logout }) {
                 );
               })}
             </div>
+            <section className="card panel">
+              <div className="flex">
+                <h2>Glucose report</h2>
+                <div className="tabs">
+                  {Object.entries(periods).map(([key, label]) => (
+                    <button
+                      key={key}
+                      aria-pressed={key === period}
+                      onClick={() => setPeriod(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p>
+                {format(report.start)}
+                {report.start !== report.end ? " – " + format(report.end) : ""}
+              </p>
+              {report.count ? (
+                <div className="grid stats">
+                  {stats.map(([key, label, Icon]) => (
+                    <div key={key}>
+                      <span>
+                        <Icon /> {label}
+                      </span>
+                      <div className="number">
+                        {key === "average"
+                          ? report[key].toFixed(1)
+                          : report[key]}{" "}
+                        {key !== "count" && <small>mg/dL</small>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <center>No readings for this period.</center>
+              )}
+              {report.trend?.length > 0 && (
+                <Suspense fallback={<p>Loading chart…</p>}>
+                  <Trend report={report} />
+                </Suspense>
+              )}
+            </section>
             <section className="card panel history">
               <h2>Reading history</h2>
               {rows.length ? (

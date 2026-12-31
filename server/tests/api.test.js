@@ -16,6 +16,8 @@ const date = "2024-01-15";
 const body = { date, slot: slots[0], value: 40 };
 const post = (agent, data) =>
   agent.post("/api/readings").set("Origin", origin).send(data);
+const report = async (day) =>
+  (await a.get("/api/reports?date=" + day).expect(200)).body.reports;
 beforeAll(async () => {
   if (db.options.database !== "sweety_test") throw Error("Wrong database");
   await migrate();
@@ -103,4 +105,49 @@ it("resolves concurrent creates and blocks conflicting edits", async () => {
     .set("Origin", origin)
     .send({ slot: slots[0] })
     .expect(409);
+});
+it("aggregates inclusive ranges across January and excludes other users", async () => {
+  await post(b, body).expect(201);
+  for (const [day, value, slot] of [
+    ["2023-12-01", 75],
+    ["2023-12-31", 85],
+    ["2024-01-01", 90],
+    [date, 100],
+    [date, 111, slots[1]],
+    ["2024-01-16", 500],
+  ])
+    await post(a, { date: day, value, slot: slot || slots[0] }).expect(201);
+  const r = await report(date);
+  expect(r.daily).toMatchObject({
+    min: 100,
+    max: 111,
+    count: 2,
+    average: 105.5,
+  });
+  expect(r.mtd).toMatchObject({ min: 90, max: 111, count: 3, average: 100.3 });
+  expect(r.previous).toMatchObject({
+    start: "2023-12-01",
+    end: "2023-12-31",
+    average: 80,
+    count: 2,
+  });
+  expect(r.mtd.trend).toEqual([
+    { date: "2024-01-01", average: 90 },
+    { date, average: 105.5 },
+  ]);
+  const page = await a.get("/api/readings?page=2&limit=1").expect(200);
+  expect(page.body.readings[0]).toMatchObject({ date, value: 100 });
+  expect(page.body.hasMore).toBe(true);
+  await a.get("/api/readings?limit=101").expect(400);
+});
+it("handles leap month end and empty reports", async () => {
+  const r = await report("2024-03-31");
+  expect(r.previous.end).toBe("2024-02-29");
+  for (const row of Object.values(r))
+    expect(row).toMatchObject({
+      count: 0,
+      min: null,
+      max: null,
+      average: null,
+    });
 });
