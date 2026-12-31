@@ -9,6 +9,7 @@
     "build": "vite build client",
     "start": "node server/index.js",
     "migrate": "node server/database/migrate.js",
+    "seed": "node server/database/seed.js",
     "test": "vitest run",
     "lint": "eslint client/src server shared"
   },
