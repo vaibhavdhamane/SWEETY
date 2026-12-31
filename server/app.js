@@ -2,6 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { db } from "./database/db.js";
 import auth from "./routes/auth.js";
+import { protect } from "./middleware/auth.js";
+import { list, save, remove } from "./controllers/readings.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(
@@ -23,6 +25,8 @@ app.get("/api/health", async (req, res) => {
   res.json({ ok: true });
 });
 app.use("/api/auth", auth);
+app.route("/api/readings").all(protect).get(list).post(save);
+app.route("/api/readings/:id").all(protect).patch(save).delete(remove);
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
 app.use(express.static("client/dist"));
 app.get("/{*path}", (req, res) =>

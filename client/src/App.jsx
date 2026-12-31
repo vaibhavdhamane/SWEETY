@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Routes, Route, Navigate, Link } from "react-router-dom";
 import { Activity, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { api } from "./api.js";
+import Dashboard from "./views/Dashboard.jsx";
 
 export function Brand() {
   return (
@@ -122,26 +123,6 @@ function Auth({ register, setUser }) {
     </main>
   );
 }
-function Account({ user, logout }) {
-  const [error, setError] = useState("");
-  async function signOut() {
-    try {
-      await api("auth/logout", "POST");
-      logout();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-  return (
-    <main className="wrap">
-      <Brand />
-      <h1>Welcome, {user.name}</h1>
-      <button onClick={signOut}>Sign out</button>
-      {error && <p role="alert">{error}</p>}
-      <Note />
-    </main>
-  );
-}
 export default function App() {
   const [user, setUser] = useState(undefined);
   const [error, setError] = useState("");
@@ -166,7 +147,7 @@ export default function App() {
       {user ? (
         <Route
           path="/"
-          element={<Account user={user} logout={() => setUser(null)} />}
+          element={<Dashboard user={user} logout={() => setUser(null)} />}
         />
       ) : (
         <>
