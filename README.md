@@ -2,6 +2,8 @@
 
 A personal glucose log for Kenpath’s Junior Full Stack Developer take-home. Record up to four readings a day and review daily or monthly summaries. For personal tracking only, not medical advice.
 
+**Live demo** · [Open SWEETY](https://sweety-sm3h.onrender.com)
+
 ## Run locally
 
 Use Node.js 22.15 or newer in the 22.x line, npm 10, and Docker with Compose v2. Run these commands from the repository root in PowerShell or a POSIX shell. The second command creates a new local .env with random secrets and refuses to overwrite an existing file.
