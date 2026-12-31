@@ -1,12 +1,10 @@
 import { createRoot } from "react-dom/client";
-
-function App() {
-  return (
-    <main>
-      <h1>SWEETY</h1>
-      <p>Personal blood glucose tracker</p>
-    </main>
-  );
-}
-
-createRoot(document.getElementById("root")).render(<App />);
+import { BrowserRouter } from "react-router-dom";
+import "@fontsource-variable/manrope";
+import "./styles.css";
+import App from "./App.jsx";
+createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+);

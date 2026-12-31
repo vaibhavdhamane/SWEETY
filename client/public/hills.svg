@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 720" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#def4ed"/><stop offset=".58" stop-color="#ffebcc"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#b9e4ce"/><stop offset="1" stop-color="#439d98"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V720H0Z"/>
+<circle cx="518" cy="314" r="96" fill="#fff8da"/>
+<path fill="#bddccc" d="M0 300Q94 245 174 307T311 332Q439 245 537 348Q626 387 800 229V500H0"/>
+<path fill="#81c4b5" d="M0 264Q100 270 247 379T566 393Q718 292 800 325V524H0"/>
+<path fill="#489f96" d="M800 331Q687 347 614 411T300 478H800"/>
+<path fill="url(#lake)" d="M0 472H800V720H0Z"/>
+<path fill="#fffbd8" opacity=".75" d="M444 477h144l-92 6 63 5-96 5 73 5-41 5 59 7-103-6 37-8-71-5 85-7Z"/>
+<path fill="#227e7b" d="M0 323Q107 364 203 437Q243 477 406 491L0 515"/>
+<path fill="#176561" d="M800 417Q710 447 663 506T322 605Q249 620 173 720H800"/>
+<path fill="#104848" d="M0 514Q173 551 271 623T622 720H0"/>
+<g stroke="#366b65" fill="none" stroke-width="3" stroke-linecap="round"><path d="M235 198q12-3 21 8 5-13 18-15M287 165q8-2 15 5 3-8 11-10M307 222q12-3 21 8 5-13 18-15"/></g>
+<path filter="url(#grain)" opacity=".09" d="M0 0H800V720H0Z"/>
+</svg>

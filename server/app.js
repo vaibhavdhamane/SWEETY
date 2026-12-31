@@ -1,8 +1,36 @@
 import express from "express";
-
+import cookieParser from "cookie-parser";
+import { db } from "./database/db.js";
+import auth from "./routes/auth.js";
 const app = express();
-app.use(express.json());
-app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.disable("x-powered-by");
+app.use(
+  "/api",
+  (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    if (
+      !["GET", "HEAD"].includes(req.method) &&
+      (!req.get("origin") || req.get("origin") !== process.env.APP_ORIGIN)
+    )
+      return res.status(403).json({ error: "Invalid request origin." });
+    next();
+  },
+  express.json({ limit: "16kb" }),
+  cookieParser(),
+);
+app.get("/api/health", async (req, res) => {
+  await db.query("SELECT 1");
+  res.json({ ok: true });
+});
+app.use("/api/auth", auth);
+app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
 app.use(express.static("client/dist"));
-
+app.get("/{*path}", (req, res) =>
+  res.sendFile("client/dist/index.html", { root: process.cwd() }),
+);
+app.use((err, req, res, next) => {
+  if (err.status === 400 || err.status === 413)
+    return res.status(400).json({ error: "Invalid request body." });
+  res.status(500).json({ error: "Something went wrong. Please try again." });
+});
 export default app;
