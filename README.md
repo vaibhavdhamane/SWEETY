@@ -17,7 +17,7 @@ npm run seed
 npm run dev
 ```
 
-Open **http://localhost:5173**. Use the exact hostname because writes check the browser origin. The optional fictional demo is **mira@example.test** with password **Demo-Sweety-42**. Seed before registering that address. Rerunning the seed fills missing demo slots across this and the previous month without overwriting existing values. It leaves today's dinner open on a fresh database. Never seed a production database.
+Open **http://localhost:5173**. Use the exact hostname because writes check the browser origin. The optional fictional demo is **vaibhav@example.text** with password **vaibhav-demo-574**. Seed before registering that address. Rerunning the seed fills missing demo slots across this and the previous month without overwriting existing values. It leaves today's dinner open on a fresh database. Never seed a production database.
 
 - Run the processes separately with `npm run server` and `npm run client`. Express listens on 127.0.0.1 port 3000. Vite proxies /api. Stop with Ctrl+C. `docker compose stop` preserves data.
 - For an existing PostgreSQL 17 instance use a local role named sweety with CREATEDB, access to postgres, and ownership of the app databases. Set POSTGRES_PASSWORD and PGPORT in .env and skip Compose. The default host is 127.0.0.1. Changing the Compose password after volume initialization does not change the stored database password.

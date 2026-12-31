@@ -7,9 +7,9 @@ try {
   const {
     rows: [user],
   } = await db.query(
-    `INSERT INTO users(name,email,password_hash) VALUES('Mira Rao','mira@example.test',$1)
+    `INSERT INTO users(name,email,password_hash) VALUES('Mira Rao','vaibhav@example.text',$1)
 ON CONFLICT(email) DO UPDATE SET email=excluded.email RETURNING id`,
-    [await bcrypt.hash("Demo-Sweety-42", 12)],
+    [await bcrypt.hash("vaibhav-demo-574", 12)],
   );
   await db.query(
     `INSERT INTO readings(user_id,reading_date,time_slot,glucose_value)
